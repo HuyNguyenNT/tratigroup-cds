@@ -59,6 +59,7 @@ p.check label.cb input{margin-top:3px;flex:0 0 18px}
 .note{background:var(--blueSoft);border-left:5px solid var(--blue);border-radius:8px;padding:12px 16px;margin:12px 0}
 .note p{margin:0 0 6px} .note p:last-child{margin:0}
 .note.amber{background:#FBF1DC;border-left-color:var(--amber)}
+.note.step{background:#EAF1F8;border-left-color:var(--blue);margin-top:4px} .note.step p:first-child{color:var(--blue);font-weight:bold}
 .ex{font-style:italic;color:var(--mute)}
 .quote{font-weight:bold;color:var(--ink)}
 .commit{border:2px dashed var(--amber);border-radius:12px;padding:18px 20px;margin:14px 0;background:var(--fill)}
@@ -180,8 +181,8 @@ h2.step2{margin:26px 0 0}
 })();
 </script>
 <script>(function(){
- const APP='tratigroup-cds', KEYS=['tratigroup-nhom','tratigroup-m01-v3','tratigroup-m02-v3'];
- const NAMES={'tratigroup-nhom':'thông tin nhóm','tratigroup-m01-v3':'M01','tratigroup-m02-v3':'M02'};
+ const APP='tratigroup-cds', KEYS=['tratigroup-nhom','tratigroup-m01-v4','tratigroup-m02-v4'];
+ const NAMES={'tratigroup-nhom':'thông tin nhóm','tratigroup-m01-v4':'M01','tratigroup-m02-v4':'M02'};
  const pad=n=>String(n).padStart(2,'0');
  const fmt=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes());
  function collect(){
@@ -193,7 +194,7 @@ h2.step2{margin:26px 0 0}
  function out(){
   const data=collect(), now=new Date();
   const g=data['tratigroup-nhom']||{}, so=String(g.so||'').trim().replace(/[^0-9A-Za-z_-]+/g,'');
-  const blob=new Blob([JSON.stringify({app:APP,ver:3,time:now.toISOString(),data},null,1)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({app:APP,ver:4,time:now.toISOString(),data},null,1)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
   a.download='TratiGroup_ban_luu_'+(so?'nhom'+so+'_':'')+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+'-'+pad(now.getHours())+pad(now.getMinutes())+'.json';
   document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000);
