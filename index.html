@@ -76,12 +76,25 @@ td.exc em{color:#3B6B58}
 .exlegend span:nth-child(2){flex:1;min-width:220px}
 .exlegend button{font:bold 13px Arial,sans-serif;background:#fff;color:#1F6F54;border:1.5px solid #1F6F54;border-radius:6px;padding:5px 10px;cursor:pointer}
 table.extable th{background:#1F6F54;border-color:#1F6F54} table.extable td{background:#E8F3EC;border-color:#BFDCCB;color:#24473A;font-size:14.5px}
-h3.exh{color:#1F6F54} p.exnote{color:#1F6F54;font-weight:bold}
+h3.exh{color:#1F6F54} h3.exh .badge{background:#1F6F54;color:#fff} p.exnote{color:#1F6F54;font-weight:bold}
 .tick{font-size:17px;color:#7A8A82} .tick.on{color:#1F6F54}
 td p{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px} td p input.line{flex:1 1 7em;width:auto;min-width:5em} td p label.cb{margin-right:8px}
 input.line.date{flex:0 0 8.5em!important;width:8.5em} input.line.wide{width:18em}
 body.noex .exc,body.noex .exh,body.noex .exnote,body.noex table.extable{display:none} body.noex table.withex{min-width:620px}
 @media print{.exc,.exlegend,.exh,.exnote,table.extable{display:none!important} table.withex{min-width:0}}
+
+.grpbox h2{margin-bottom:10px}
+dl.grp{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;margin:0}
+dl.grp div{display:flex;gap:10px;border-bottom:1px dotted #CFC8B8;padding:4px 0}
+dl.grp div.full{grid-column:1/-1}
+dl.grp dt{flex:0 0 130px;color:var(--ink);font-weight:bold}
+dl.grp dd{margin:0;flex:1;white-space:pre-wrap;min-height:1.5em}
+dl.grp dd:empty::after{content:"(chưa nhập)";color:#AAA398;font-style:italic}
+.grpnote{margin:10px 0 0;font-size:14px;color:var(--mute)}
+.grpnote.warn{color:#8A5A00;font-weight:bold}
+p.m01ref{margin:12px 0 0;font-weight:bold;color:var(--ink)} p.m01ref input{font-weight:normal}
+@media (max-width:700px){dl.grp{grid-template-columns:1fr} dl.grp dt{flex-basis:115px}}
+@media print{.grpnote{display:none} dl.grp dd:empty::after{content:""} .grpbox{border:1px solid #999!important;padding:8px 12px!important}}
 footer{color:var(--mute);font-size:14px;text-align:center;padding:10px 20px 40px}
 @media (max-width:700px){nav.toc ol{columns:1} section.card{padding:18px 14px} .commit .row{grid-template-columns:1fr;gap:4px}}
 @media print{
@@ -99,6 +112,19 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:10px 20px 40px
 .doc .code{display:inline-block;background:var(--ink);color:var(--amber);font-weight:bold;border-radius:6px;padding:3px 10px;margin-bottom:10px}
 .doc h2{font-size:20px} .doc h2::before{display:none}
 .doc .go{color:var(--blue);font-weight:bold}
+section.nhom{margin-top:26px}
+.nhom .hint{margin:-4px 0 14px;color:var(--mute);font-size:15px}
+.frm{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
+.frm label{display:flex;flex-direction:column;gap:5px;font-weight:bold;color:var(--ink);font-size:15px}
+.frm label.full{grid-column:1/-1}
+.frm input,.frm textarea{font:16px Arial,sans-serif;padding:9px 11px;border:1.5px solid #CFC8B8;border-radius:8px;background:var(--fill);color:var(--body)}
+.frm input:focus,.frm textarea:focus{outline:none;border-color:var(--amber);background:#fff}
+.frmbar{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:12px}
+.frmbar span{color:var(--mute);font-size:13px}
+.frmbar button{font:bold 14px Arial,sans-serif;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
+h2.step2{margin:26px 0 0}
+.docs{margin-top:14px}
+@media (max-width:700px){.frm{grid-template-columns:1fr}}
 @media (max-width:700px){.docs{grid-template-columns:1fr}}
 </style>
 </head>
@@ -109,11 +135,35 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:10px 20px 40px
  <p class="lead">Mỗi tài liệu gồm hướng dẫn, gợi ý, ví dụ đã điền và phiếu để nhóm điền trực tiếp trên trang. Nội dung điền được tự lưu trên trình duyệt của máy đang dùng; bấm “In / Lưu PDF” để nộp hoặc lưu lại.</p>
 </div></header>
 <main class="wrap">
+<section class="card nhom" id="nhom" aria-labelledby="nhomH">
+ <h2 id="nhomH">Bước 1 · Thông tin nhóm</h2>
+ <p class="hint">Nhập một lần, dùng chung cho cả M01 và M02 - thông tin tự hiện ở đầu mỗi phiếu và khi in.</p>
+ <div class="frm">
+  <label>Nhóm số<input data-g="so" type="text" autocomplete="off"></label>
+  <label>Khối / đơn vị<input data-g="khoi" type="text" autocomplete="off"></label>
+  <label>Thư ký nhóm<input data-g="thuky" type="text" autocomplete="off"></label>
+  <label>Người trình bày<input data-g="trinhbay" type="text" autocomplete="off"></label>
+  <label class="full">Thành viên<textarea data-g="thanhvien" rows="3" placeholder="Mỗi người một dòng hoặc cách nhau bằng dấu phẩy"></textarea></label>
+ </div>
+ <div class="frmbar"><span id="gsaved" aria-live="polite"></span><button type="button" id="gclear">Xóa thông tin nhóm</button></div>
+</section>
+<h2 class="step2">Bước 2 · Chọn phiếu</h2>
 <div class="docs">
  <a class="doc" href="M01.html"><span class="code">M01 · Workshop 1</span><h2>Điều gì cần thay đổi?</h2><p>Tài liệu học tập và phiếu thảo luận nhóm · 40 phút + 3 phút trình bày/nhóm. Chọn 01-02 vấn đề thật và mô tả bằng con số.</p><span class="go">Mở tài liệu →</span></a>
  <a class="doc" href="M02.html"><span class="code">M02 · Workshop 2</span><h2>Công việc hiện tại → Cách làm mới</h2><p>Tài liệu học tập và phiếu thiết kế cải tiến · 55 phút + 3-4 phút trình bày/nhóm. Thiết kế cách làm mới và cam kết cá nhân 30 ngày.</p><span class="go">Mở tài liệu →</span></a>
 </div>
 </main>
-<footer>TratiGroup · Nhận thức về Chuyển đổi số</footer>
+<footer>TratiGroup · Nhận thức về Chuyển đổi số · Thông tin chỉ lưu trên trình duyệt của máy này.</footer>
+<script>
+(function(){
+ const K='tratigroup-nhom', f=[...document.querySelectorAll('[data-g]')], st=document.getElementById('gsaved');
+ let G={}; try{G=JSON.parse(localStorage.getItem(K)||'{}');}catch(e){}
+ f.forEach(e=>e.value=G[e.dataset.g]||'');
+ let t; const save=()=>{clearTimeout(t); t=setTimeout(()=>{const d={}; f.forEach(e=>d[e.dataset.g]=e.value);
+  try{localStorage.setItem(K,JSON.stringify(d)); st.textContent='Đã tự lưu trên máy này';}catch(e){st.textContent='Trình duyệt không cho lưu';}},300);};
+ f.forEach(e=>e.addEventListener('input',save));
+ document.getElementById('gclear').onclick=()=>{ if(!confirm('Xóa thông tin nhóm?')) return; f.forEach(e=>e.value=''); try{localStorage.removeItem(K);}catch(e){} st.textContent='Đã xóa';};
+})();
+</script>
 </body>
 </html>
