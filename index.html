@@ -64,6 +64,24 @@ p.check label.cb input{margin-top:3px;flex:0 0 18px}
 .commit h3{margin:0 0 12px;text-align:center;letter-spacing:.06em}
 .commit .row{display:grid;grid-template-columns:200px 1fr;gap:10px;align-items:start;margin:0 0 10px}
 .commit .row span{font-weight:bold;color:var(--ink);padding-top:5px}
+
+table.withex{min-width:860px}
+table{table-layout:auto}
+th.exc{background:#1F6F54;border-color:#1F6F54;text-align:left}
+td.exc{background:#E8F3EC;border-color:#BFDCCB;color:#24473A;font-size:14.5px}
+td.exc em{color:#3B6B58}
+.badge{display:inline-block;background:#fff;color:#1F6F54;font-size:11px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;border-radius:4px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+.exlegend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#E8F3EC;border:1px solid #BFDCCB;border-radius:8px;padding:9px 12px;margin:6px 0 4px;font-size:14.5px;color:#24473A}
+.exlegend .sw{flex:0 0 16px;height:16px;border-radius:3px;background:#1F6F54}
+.exlegend span:nth-child(2){flex:1;min-width:220px}
+.exlegend button{font:bold 13px Arial,sans-serif;background:#fff;color:#1F6F54;border:1.5px solid #1F6F54;border-radius:6px;padding:5px 10px;cursor:pointer}
+table.extable th{background:#1F6F54;border-color:#1F6F54} table.extable td{background:#E8F3EC;border-color:#BFDCCB;color:#24473A;font-size:14.5px}
+h3.exh{color:#1F6F54} p.exnote{color:#1F6F54;font-weight:bold}
+.tick{font-size:17px;color:#7A8A82} .tick.on{color:#1F6F54}
+td p{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px} td p input.line{flex:1 1 7em;width:auto;min-width:5em} td p label.cb{margin-right:8px}
+input.line.date{flex:0 0 8.5em!important;width:8.5em} input.line.wide{width:18em}
+body.noex .exc,body.noex .exh,body.noex .exnote,body.noex table.extable{display:none} body.noex table.withex{min-width:620px}
+@media print{.exc,.exlegend,.exh,.exnote,table.extable{display:none!important} table.withex{min-width:0}}
 footer{color:var(--mute);font-size:14px;text-align:center;padding:10px 20px 40px}
 @media (max-width:700px){nav.toc ol{columns:1} section.card{padding:18px 14px} .commit .row{grid-template-columns:1fr;gap:4px}}
 @media print{
