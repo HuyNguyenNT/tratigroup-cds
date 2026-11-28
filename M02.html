@@ -26,6 +26,7 @@ header.hero{background:var(--ink);color:#fff}
 .tools button.pri{background:var(--amber);border-color:var(--amber)}
 .tools .sp{flex:1}
 .tools .saved{color:var(--mute);font-size:13px}
+@media (max-width:700px){.tools{position:static} .tools a,.tools button{padding:6px 9px;font-size:13px} .tools .saved{flex-basis:100%;order:9}}
 nav.toc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:22px 0}
 nav.toc b{color:var(--ink)}
 nav.toc ol{margin:8px 0 0;padding-left:20px;columns:2;column-gap:28px}
@@ -116,11 +117,13 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:10px 20px 40px
  <p class="lead">Tài liệu này hướng dẫn nhóm biến một vấn đề ở phiếu M01 thành một đề xuất cải tiến nhỏ, cụ thể, đo được và đúng hướng lộ trình chuyển đổi số của Tập đoàn. Phần B là cam kết cá nhân của mỗi học viên.</p>
 </div></header>
 <div class="tools"><div class="wrap">
- <a href="index.html">← Danh sách tài liệu</a>
- <a href="M01.html">Về M01 →</a>
+ <a href="index.html">← Trang chính</a>
+ <a href="M01.html">M01 →</a>
  <span class="sp"></span>
- <span class="saved" id="saved" aria-live="polite">Có thể điền trực tiếp trên trang</span>
- <button id="clearBtn" type="button">Xóa nội dung đã điền</button>
+ <span class="saved" id="saved" aria-live="polite"></span>
+ <button id="bkOut" type="button" title="Tải về một file chứa thông tin nhóm, M01 và M02">⬇ Tải bản lưu</button>
+ <button id="bkIn" type="button" title="Mở file bản lưu đã tải trước đó">⬆ Mở bản lưu</button>
+ <button id="clearBtn" type="button" title="Xóa nội dung đã điền trên phiếu này">Xóa phiếu</button>
  <button id="printBtn" class="pri" type="button">In / Lưu PDF</button>
 </div></div>
 <main id="noi-dung" class="wrap">
@@ -145,9 +148,14 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:10px 20px 40px
  let data={}; try{data=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
  fields.forEach(f=>{const v=data[f.dataset.k]; if(v===undefined) return;
   if(f.type==='checkbox') f.checked=!!v; else if(f.tagName==='INPUT') f.value=v; else f.innerText=v;});
- let t; function save(){clearTimeout(t); t=setTimeout(()=>{const d={};
-  fields.forEach(f=>{d[f.dataset.k]=f.type==='checkbox'?f.checked:(f.tagName==='INPUT'?f.value:f.innerText.replace(/\n$/,''));});
-  try{localStorage.setItem(KEY,JSON.stringify(d)); st.textContent='Đã tự lưu trên máy này';}catch(e){st.textContent='Trình duyệt không cho lưu - hãy in hoặc lưu PDF';}},400);}
+ const snap=()=>{const d={}; fields.forEach(f=>{d[f.dataset.k]=f.type==='checkbox'?f.checked:(f.tagName==='INPUT'?f.value:f.innerText.replace(/\n$/,''));}); return d;};
+ let t, dirty=false;
+ function flush(){clearTimeout(t); if(!dirty||window.__bk===null) return; dirty=false;
+  try{localStorage.setItem(KEY,JSON.stringify(snap())); st.textContent='Đã tự lưu trên máy này';}catch(e){st.textContent='Trình duyệt không cho lưu - hãy bấm "Tải bản lưu"';}}
+ function save(){dirty=true; clearTimeout(t); t=setTimeout(flush,300);}
+ window.addEventListener('pagehide',flush); window.addEventListener('beforeunload',flush);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden') flush();});
+ window.__bk={key:KEY, snap, flush:()=>{dirty=true; flush();}};
  document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.k){ if(e.target.classList.contains('ed')&&!e.target.innerText.trim()) e.target.innerHTML=''; save();}});
  document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.k) save();});
  let G={}; try{G=JSON.parse(localStorage.getItem('tratigroup-nhom')||'{}');}catch(e){}
@@ -160,6 +168,41 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:10px 20px 40px
  document.querySelectorAll('.ed').forEach(e=>e.addEventListener('paste',ev=>{ev.preventDefault();
   const tx=(ev.clipboardData||window.clipboardData).getData('text'); document.execCommand('insertText',false,tx);}));
  const xts=[...document.querySelectorAll('.exToggle')]; xts.forEach(b=>b.onclick=()=>{const on=document.body.classList.toggle('noex'); xts.forEach(x=>{x.textContent=on?'Hiện ví dụ':'Ẩn ví dụ'; x.setAttribute('aria-pressed',!on);});});
+})();
+</script>
+<script>(function(){
+ const APP='tratigroup-cds', KEYS=['tratigroup-nhom','tratigroup-m01-v3','tratigroup-m02-v3'];
+ const NAMES={'tratigroup-nhom':'thông tin nhóm','tratigroup-m01-v3':'M01','tratigroup-m02-v3':'M02'};
+ const pad=n=>String(n).padStart(2,'0');
+ const fmt=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+ function collect(){
+  const bk=window.__bk; if(bk&&bk.flush) bk.flush();
+  const data={}; KEYS.forEach(k=>{try{const v=localStorage.getItem(k); if(v) data[k]=JSON.parse(v);}catch(e){}});
+  if(bk&&bk.snap) data[bk.key]=bk.snap();
+  return data;
+ }
+ function out(){
+  const data=collect(), now=new Date();
+  const g=data['tratigroup-nhom']||{}, so=String(g.so||'').trim().replace(/[^0-9A-Za-z_-]+/g,'');
+  const blob=new Blob([JSON.stringify({app:APP,ver:3,time:now.toISOString(),data},null,1)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='TratiGroup_ban_luu_'+(so?'nhom'+so+'_':'')+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+'-'+pad(now.getHours())+pad(now.getMinutes())+'.json';
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000);
+  const info=document.getElementById('bkInfo')||document.getElementById('saved'); if(info) info.textContent='Đã tải bản lưu lúc '+fmt(now);
+ }
+ const fi=document.createElement('input'); fi.type='file'; fi.accept='.json,application/json'; fi.hidden=true; fi.id='bkFile'; document.body.appendChild(fi);
+ fi.onchange=()=>{const f=fi.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{let d; try{d=JSON.parse(r.result);}catch(e){alert('Không đọc được file. Hãy chọn đúng file bản lưu (.json) tải từ trang này.'); return;}
+   if(!d||d.app!==APP||!d.data){alert('File này không phải bản lưu của tài liệu M01, M02.'); return;}
+   const has=Object.keys(d.data).filter(k=>KEYS.includes(k));
+   if(!has.length){alert('Bản lưu không có nội dung.'); return;}
+   const when=d.time?fmt(new Date(d.time)):'(không rõ thời điểm)';
+   if(!confirm('Mở bản lưu ngày '+when+' gồm: '+has.map(k=>NAMES[k]).join(', ')+'.\n\nNội dung tương ứng đang có trên máy này sẽ được thay bằng bản lưu. Tiếp tục?')) return;
+   try{has.forEach(k=>localStorage.setItem(k,JSON.stringify(d.data[k])));}catch(e){alert('Trình duyệt không cho lưu dữ liệu (có thể đang ở chế độ ẩn danh).'); return;}
+   window.__bk=null; location.reload();};
+  r.readAsText(f,'utf-8'); fi.value='';};
+ const o=document.getElementById('bkOut'), i=document.getElementById('bkIn');
+ if(o) o.onclick=out; if(i) i.onclick=()=>fi.click();
 })();
 </script>
 </body>

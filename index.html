@@ -26,6 +26,7 @@ header.hero{background:var(--ink);color:#fff}
 .tools button.pri{background:var(--amber);border-color:var(--amber)}
 .tools .sp{flex:1}
 .tools .saved{color:var(--mute);font-size:13px}
+@media (max-width:700px){.tools{position:static} .tools a,.tools button{padding:6px 9px;font-size:13px} .tools .saved{flex-basis:100%;order:9}}
 nav.toc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:22px 0}
 nav.toc b{color:var(--ink)}
 nav.toc ol{margin:8px 0 0;padding-left:20px;columns:2;column-gap:28px}
@@ -121,6 +122,11 @@ section.nhom{margin-top:26px}
 .frm input:focus,.frm textarea:focus{outline:none;border-color:var(--amber);background:#fff}
 .frmbar{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:12px}
 .frmbar span{color:var(--mute);font-size:13px}
+.bk p{margin:0 0 12px;font-size:15px}
+.bkbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bkbar button{font:bold 15px Arial,sans-serif;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:9px 14px;cursor:pointer}
+.bkbar button.pri{background:var(--amber);border-color:var(--amber)}
+.bkbar span{color:var(--mute);font-size:14px}
 .frmbar button{font:bold 14px Arial,sans-serif;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
 h2.step2{margin:26px 0 0}
 .docs{margin-top:14px}
@@ -147,6 +153,11 @@ h2.step2{margin:26px 0 0}
  </div>
  <div class="frmbar"><span id="gsaved" aria-live="polite"></span><button type="button" id="gclear">Xóa thông tin nhóm</button></div>
 </section>
+<section class="card bk" aria-labelledby="bkH">
+ <h2 id="bkH">Sao lưu bài làm</h2>
+ <p>Bài làm tự lưu trên trình duyệt của máy này. Để không phải làm lại khi đổi máy, đổi trình duyệt hay lỡ xóa dữ liệu, hãy <b>tải bản lưu</b> sau mỗi phần (gồm thông tin nhóm, M01 và M02 trong một file) và gửi cho thành viên khác qua Zalo, email.</p>
+ <div class="bkbar"><button type="button" id="bkOut" class="pri">⬇ Tải bản lưu</button><button type="button" id="bkIn">⬆ Mở bản lưu</button><span id="bkInfo" aria-live="polite"></span></div>
+</section>
 <h2 class="step2">Bước 2 · Chọn phiếu</h2>
 <div class="docs">
  <a class="doc" href="M01.html"><span class="code">M01 · Workshop 1</span><h2>Điều gì cần thay đổi?</h2><p>Tài liệu học tập và phiếu thảo luận nhóm · 40 phút + 3 phút trình bày/nhóm. Chọn 01-02 vấn đề thật và mô tả bằng con số.</p><span class="go">Mở tài liệu →</span></a>
@@ -159,10 +170,48 @@ h2.step2{margin:26px 0 0}
  const K='tratigroup-nhom', f=[...document.querySelectorAll('[data-g]')], st=document.getElementById('gsaved');
  let G={}; try{G=JSON.parse(localStorage.getItem(K)||'{}');}catch(e){}
  f.forEach(e=>e.value=G[e.dataset.g]||'');
- let t; const save=()=>{clearTimeout(t); t=setTimeout(()=>{const d={}; f.forEach(e=>d[e.dataset.g]=e.value);
-  try{localStorage.setItem(K,JSON.stringify(d)); st.textContent='Đã tự lưu trên máy này';}catch(e){st.textContent='Trình duyệt không cho lưu';}},300);};
+ const snap=()=>{const d={}; f.forEach(e=>d[e.dataset.g]=e.value); return d;};
+ let t; const flush=()=>{clearTimeout(t); if(window.__bk===null) return; try{localStorage.setItem(K,JSON.stringify(snap())); st.textContent='Đã tự lưu trên máy này';}catch(e){st.textContent='Trình duyệt không cho lưu - hãy bấm "Tải bản lưu"';}};
+ const save=()=>{clearTimeout(t); t=setTimeout(flush,300);};
+ window.addEventListener('pagehide',flush); document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden') flush();});
+ window.__bk={key:K, snap, flush};
  f.forEach(e=>e.addEventListener('input',save));
  document.getElementById('gclear').onclick=()=>{ if(!confirm('Xóa thông tin nhóm?')) return; f.forEach(e=>e.value=''); try{localStorage.removeItem(K);}catch(e){} st.textContent='Đã xóa';};
+})();
+</script>
+<script>(function(){
+ const APP='tratigroup-cds', KEYS=['tratigroup-nhom','tratigroup-m01-v3','tratigroup-m02-v3'];
+ const NAMES={'tratigroup-nhom':'thông tin nhóm','tratigroup-m01-v3':'M01','tratigroup-m02-v3':'M02'};
+ const pad=n=>String(n).padStart(2,'0');
+ const fmt=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+ function collect(){
+  const bk=window.__bk; if(bk&&bk.flush) bk.flush();
+  const data={}; KEYS.forEach(k=>{try{const v=localStorage.getItem(k); if(v) data[k]=JSON.parse(v);}catch(e){}});
+  if(bk&&bk.snap) data[bk.key]=bk.snap();
+  return data;
+ }
+ function out(){
+  const data=collect(), now=new Date();
+  const g=data['tratigroup-nhom']||{}, so=String(g.so||'').trim().replace(/[^0-9A-Za-z_-]+/g,'');
+  const blob=new Blob([JSON.stringify({app:APP,ver:3,time:now.toISOString(),data},null,1)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='TratiGroup_ban_luu_'+(so?'nhom'+so+'_':'')+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+'-'+pad(now.getHours())+pad(now.getMinutes())+'.json';
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000);
+  const info=document.getElementById('bkInfo')||document.getElementById('saved'); if(info) info.textContent='Đã tải bản lưu lúc '+fmt(now);
+ }
+ const fi=document.createElement('input'); fi.type='file'; fi.accept='.json,application/json'; fi.hidden=true; fi.id='bkFile'; document.body.appendChild(fi);
+ fi.onchange=()=>{const f=fi.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{let d; try{d=JSON.parse(r.result);}catch(e){alert('Không đọc được file. Hãy chọn đúng file bản lưu (.json) tải từ trang này.'); return;}
+   if(!d||d.app!==APP||!d.data){alert('File này không phải bản lưu của tài liệu M01, M02.'); return;}
+   const has=Object.keys(d.data).filter(k=>KEYS.includes(k));
+   if(!has.length){alert('Bản lưu không có nội dung.'); return;}
+   const when=d.time?fmt(new Date(d.time)):'(không rõ thời điểm)';
+   if(!confirm('Mở bản lưu ngày '+when+' gồm: '+has.map(k=>NAMES[k]).join(', ')+'.\n\nNội dung tương ứng đang có trên máy này sẽ được thay bằng bản lưu. Tiếp tục?')) return;
+   try{has.forEach(k=>localStorage.setItem(k,JSON.stringify(d.data[k])));}catch(e){alert('Trình duyệt không cho lưu dữ liệu (có thể đang ở chế độ ẩn danh).'); return;}
+   window.__bk=null; location.reload();};
+  r.readAsText(f,'utf-8'); fi.value='';};
+ const o=document.getElementById('bkOut'), i=document.getElementById('bkIn');
+ if(o) o.onclick=out; if(i) i.onclick=()=>fi.click();
 })();
 </script>
 </body>
